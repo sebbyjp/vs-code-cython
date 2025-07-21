@@ -16,6 +16,9 @@ repository:
 
   expression:
     patterns:
+      - include: "#type-cast"
+      - include: "#pointer-operations"
+      - include: "#fused-types"
       - include: "#literal"
       - include: "#illegal-names"
       - include: "source.python#expression"
@@ -41,6 +44,38 @@ repository:
           - name: keyword.control.import.cython
             match: \b(?<!\.)as\b
           - include: "#expression"
+
+  type-cast:
+    comment: |
+      Cython type cast expressions like <double>, <int*>, etc.
+    patterns:
+      - name: meta.type-cast.cython
+        match: '<([^>]+)>'
+        captures:
+          "0": { name: punctuation.definition.type-cast.cython }
+          "1": { name: entity.name.type.cython }
+
+  pointer-operations:
+    comment: |
+      Pointer dereference and address operations
+    patterns:
+      - name: keyword.operator.dereference.cython
+        match: '(?<=\w)\s*\*(?=\s*\w)'
+      - name: keyword.operator.address-of.cython
+        match: '&(?=\w)'
+
+  fused-types:
+    comment: |
+      Fused type definitions
+    patterns:
+      - begin: \b(ctypedef)\s+(fused)\s+(\w+)
+        beginCaptures:
+          "1": { name: storage.type.declaration.cython }
+          "2": { name: storage.type.fused.cython }
+          "3": { name: entity.name.type.fused.cython }
+        end: '^(?!\s)'
+        patterns:
+          - include: '#expression'
 
   literal:
     patterns:
